@@ -203,9 +203,27 @@ mod tests {
         assert_eq!(res, Err("Invalid index"));
     }
 
-    // #[test]
-    // fn find_block_existing_id()
+    #[test]
+    fn find_block_existing_id() {
+        let mut doc = Document::new();
+        let _ = doc.insert_block(0, BlockKind::SceneHeading, String::from("Heading"));
+        let _ = doc.insert_block(1, BlockKind::Action, String::from("Action"));
 
-    // #[test]
-    // fn find_block_nonexistent_id()
+        let block = doc.find_block(BlockId(1))
+            .expect("Inserted block should exist");
+
+        assert_eq!(block.id, BlockId(1));
+    }
+
+    #[test]
+    fn find_block_nonexistent_id() {
+        let mut doc = Document::new();
+        let _ = doc.insert_block(0, BlockKind::SceneHeading, String::from("Heading"));
+        let _ = doc.insert_block(1, BlockKind::Action, String::from("Action"));
+
+        // test missing ID
+        let block = doc.find_block(BlockId(999));
+
+        assert!(block.is_none());
+    }
 }
