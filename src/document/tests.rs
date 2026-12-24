@@ -13,7 +13,7 @@ fn sample_document() -> Document {
         .unwrap();
     doc.insert_block(3, BlockKind::Dialogue, "Dialogue 1".into())
         .unwrap();
-    doc.insert_block(1, BlockKind::Action, "Action 2".into())
+    doc.insert_block(4, BlockKind::Action, "Action 2".into())
         .unwrap();
 
     doc
@@ -155,7 +155,21 @@ fn find_block_nonexistent_id() {
 
 #[test]
 fn delete_block_existing() {
-    let doc = sample_document();
+    let mut doc = sample_document();
+    let doc_len = doc.blocks().len();
+
+    // delete first element
+    let id = doc.blocks()[0].id();
+
+    doc.delete_block(id).unwrap();
+
+    assert_eq!(doc.blocks().len(), doc_len - 1);
+    assert!(doc.find_block(id).is_none());
+}
+
+#[test]
+fn delete_block_nonexistent() {
+    let mut doc = sample_document();
     
-    doc.delete_block()
+    assert_eq!(doc.delete_block(BlockId(999)), Err());
 }

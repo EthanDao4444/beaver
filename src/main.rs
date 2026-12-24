@@ -1,8 +1,10 @@
 mod document;
+mod error;
 
 use document::{BlockKind, Document, block_label};
+use error::AppError;
 
-fn main() -> Result<(), &'static str> {
+fn main() -> Result<(), AppError> {
     let mut doc = Document::new();
 
     doc.insert_block(

@@ -16,6 +16,13 @@ pub struct Block {
     text: String,
 }
 
+// errors for tests
+#[derive(Debug, PartialEq, Eq)]
+pub enum DocumentError {
+    BlockNotFound(BlockId),
+    IndexOutOfBounds(usize),
+}
+
 impl Block {
     fn new(id: BlockId, kind: BlockKind, text: String) -> Self {
         Self { id, kind, text }
@@ -65,9 +72,9 @@ impl Document {
         index: usize,
         kind: BlockKind,
         text: String,
-    ) -> Result<BlockId, &'static str> {
+    ) -> Result<BlockId, DocumentError> {
         if index > self.blocks.len() {
-            Err("Invalid index")
+            return Err(DocumentError::IndexOutOfBounds(index));
         } else {
             let id = assign_block_id(&mut self.last_block_id);
             self.blocks.insert(index, Block::new(id, kind, text));
@@ -75,19 +82,19 @@ impl Document {
         }
     }
 
-    pub fn delete_block(&mut self, id: BlockId) -> Result<Block, &'static str> {
+    pub fn delete_block(&mut self, id: BlockId) -> Result<Block, DocumentError> {
         match self.find_block_index(id) {
-            None => Err("Block not found"),
+            None => Err(DocumentError::BlockNotFound(id)),
             Some(idx) => Ok(self.blocks.remove(idx)),
         }
     }
 
-    pub fn move_block(&mut self, id: BlockId, new_index: usize) -> Result<(), &'static str> {
+    pub fn move_block(&mut self, id: BlockId, new_index: usize) -> Result<(), DocumentError> {
         if new_index >= self.blocks.len() {
-            return Err("Invalid index");
+            return Err(DocumentError::IndexOutOfBounds(new_index));
         }
         match self.find_block_index(id) {
-            None => Err("Block not found"),
+            None => Err(DocumentError::BlockNotFound(id)),
             Some(idx) => {
                 let removed_block = self.blocks.remove(idx);
                 self.blocks.insert(new_index, removed_block);
@@ -111,3 +118,6 @@ fn assign_block_id(id: &mut BlockId) -> BlockId {
     id.0 += 1;
     *id
 }
+
+#[cfg(test)]
+mod tests;
