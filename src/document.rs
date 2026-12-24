@@ -117,6 +117,23 @@ fn assign_block_id(id: &mut BlockId) -> BlockId {
 mod tests {
     use super::*;
 
+    fn sample_document() -> Document {
+        let mut doc = Document::new();
+
+        doc.insert_block(0, BlockKind::SceneHeading, "Heading 1".into())
+            .unwrap();
+        doc.insert_block(1, BlockKind::Action, "Action 1".into())
+            .unwrap();
+        doc.insert_block(2, BlockKind::Action, "Character 1".into())
+            .unwrap();
+        doc.insert_block(3, BlockKind::Dialogue, "Dialogue 1".into())
+            .unwrap();
+        doc.insert_block(1, BlockKind::Action, "Action 2".into())
+            .unwrap();
+
+        doc
+    }
+
     #[test]
     fn print_block_returns_correct_label() {
         let mut id = BlockId(0);
