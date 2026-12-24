@@ -49,6 +49,8 @@ fn distinct_ids() {
     assert_ne!(block1.id, block2.id);
 }
 
+//// INSERT BLOCK TESTS
+
 #[test]
 fn insert_block_empty_document_success() {
     let mut doc = Document::new();
@@ -125,6 +127,23 @@ fn insert_block_beyond_vector_length() {
 }
 
 #[test]
+fn insert_block_after_deletion() {
+    let mut doc = sample_document();
+
+    let deleted_id = doc.blocks().last().unwrap().id();
+    doc.delete_block(deleted_id).unwrap();
+
+    let new_id = doc
+        .insert_block(doc.blocks().len(), BlockKind::Action, "New action".into())
+        .unwrap();
+
+    assert_ne!(new_id, deleted_id);
+    assert!(doc.find_block(deleted_id).is_none());
+    assert!(doc.find_block(new_id).is_some());
+}
+
+//// FIND BLOCK TESTS
+#[test]
 fn find_block_existing_id() {
     let mut doc = Document::new();
     doc.insert_block(0, BlockKind::SceneHeading, String::from("Heading"))
@@ -153,6 +172,8 @@ fn find_block_nonexistent_id() {
     assert!(block.is_none());
 }
 
+//// DELETE BLOCK TESTS
+
 #[test]
 fn delete_block_existing() {
     let mut doc = sample_document();
@@ -171,4 +192,60 @@ fn delete_block_existing() {
 fn delete_block_nonexistent() {
     let mut doc = sample_document();
     assert_eq!(doc.delete_block(BlockId(999)), Err(DocumentError::BlockNotFound(BlockId(999))));
+}
+
+//// MOVE BLOCK TESTS
+
+#[test]
+fn move_block_forward() {
+    let mut doc = sample_document();
+
+    let heading_id = doc.blocks()[0].id();
+    let action_id = doc.blocks()[1].id();
+
+    let res = doc.move_block(heading_id, 1);
+
+    assert_eq!(res, Ok(()));
+    assert_eq!(doc.blocks()[0].id(), action_id);
+    assert_eq!(doc.blocks()[1].id(), heading_id);
+}
+
+#[test]
+fn move_block_backward() {
+    let mut doc = sample_document();
+
+    let heading_id = doc.blocks()[0].id();
+    let action_id = doc.blocks()[1].id();
+
+    let res = doc.move_block(action_id, 0);
+
+    assert_eq!(res, Ok(()));
+    assert_eq!(doc.blocks()[0].id(), action_id);
+    assert_eq!(doc.blocks()[1].id(), heading_id);
+}
+
+#[test]
+fn move_block_same_idx() {
+    let mut doc = sample_document();
+
+    let heading_id = doc.blocks()[0].id();
+
+    let res = doc.move_block(heading_id, 0);
+
+    assert_eq!(res, Ok(()));
+    assert_eq!(doc.blocks()[0].id(), heading_id);
+}
+
+#[test]
+fn move_block_invalid_idx() {
+    let mut doc = sample_document();
+    let heading_id = doc.blocks()[0].id();
+    assert_eq!(doc.move_block(heading_id, 999), Err(DocumentError::IndexOutOfBounds(999)));
+}
+
+#[test]
+fn move_block_nonexistent() {
+    let mut doc = sample_document();
+    let nonexistent_id = BlockId(999);
+    assert_eq!(doc.move_block(nonexistent_id, 0), Err(DocumentError::BlockNotFound(nonexistent_id)));
 }
