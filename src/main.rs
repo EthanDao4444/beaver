@@ -1,7 +1,7 @@
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 struct BlockId(u64);
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 enum BlockKind {
     SceneHeading,
     Action,
@@ -132,5 +132,24 @@ mod tests {
         };
         
         assert_ne!(block1.id, block2.id);
+    }
+
+    #[test]
+    fn insert_block_empty_document_success() {
+        let mut doc = Document::new();
+        let res = doc.insert_block(0, BlockKind::SceneHeading, String::from("Test heading"));
+        
+        // assert return value
+        assert_eq!(res, Ok(BlockId(1)));
+
+        // assert length
+        assert_eq!(doc.blocks.len(), 1);
+
+        // assert individual properties
+        let block = &doc.blocks[0];
+        assert_eq!(block.id, BlockId(1));
+        assert_eq!(block.text, "Test heading");
+        assert_eq!(block.kind, BlockKind::SceneHeading);
+        assert_eq!(doc.last_block_id, BlockId(1));
     }
 }
