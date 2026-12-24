@@ -121,7 +121,7 @@ fn insert_block_beyond_vector_length() {
     // out of bounds
     let res = doc.insert_block(2, BlockKind::Action, String::from("Invalid Action Index"));
 
-    assert_eq!(res, Err("Invalid index"));
+    assert_eq!(res, Err(DocumentError::IndexOutOfBounds(2)));
 }
 
 #[test]
@@ -170,6 +170,5 @@ fn delete_block_existing() {
 #[test]
 fn delete_block_nonexistent() {
     let mut doc = sample_document();
-    
-    assert_eq!(doc.delete_block(BlockId(999)), Err());
+    assert_eq!(doc.delete_block(BlockId(999)), Err(DocumentError::BlockNotFound(BlockId(999))));
 }
