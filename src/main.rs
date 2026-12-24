@@ -1,7 +1,7 @@
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 struct BlockId(u64);
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Eq)]
 enum BlockKind {
     SceneHeading,
     Action,
@@ -9,6 +9,7 @@ enum BlockKind {
     Dialogue,
 }
 
+#[derive(Debug, PartialEq, Eq)]
 struct Block {
     id: BlockId,
     kind: BlockKind,
@@ -146,10 +147,58 @@ mod tests {
         assert_eq!(doc.blocks.len(), 1);
 
         // assert individual properties
-        let block = &doc.blocks[0];
-        assert_eq!(block.id, BlockId(1));
-        assert_eq!(block.text, "Test heading");
-        assert_eq!(block.kind, BlockKind::SceneHeading);
+        let expected = Block {
+            id: BlockId(1),
+            kind: BlockKind::SceneHeading,
+            text: String::from("Test heading"),
+        };
+
+        assert_eq!(doc.blocks[0], expected);
         assert_eq!(doc.last_block_id, BlockId(1));
     }
+
+    #[test]
+    fn insert_block_between_existing_blocks_success() {
+        let mut doc = Document::new();
+        let _ = doc.insert_block(0, BlockKind::SceneHeading, String::from("Heading"));
+        let _ = doc.insert_block(1, BlockKind::Action, String::from("Action"));
+
+        // insert between existing blocks
+        let res = doc.insert_block(1, BlockKind::Character, String::from("Character between Heading and Action"));
+
+        // assert return value
+        assert_eq!(res, Ok(BlockId(3)));
+
+        // should have 3 elements in the vector
+        assert_eq!(doc.blocks.len(), 3);
+
+        let expected = vec![
+            Block {
+                id: BlockId(1),
+                kind: BlockKind::SceneHeading,
+                text: String::from("Heading"),
+            },
+            Block {
+                id: BlockId(3),
+                kind: BlockKind::Character,
+                text: String::from("Character between Heading and Action"),    
+            },
+            Block {
+                id: BlockId(2),
+                kind: BlockKind::Action,
+                text: String::from("Action"),
+            },
+        ];
+
+        assert_eq!(doc.blocks, expected);
+    }
+
+    // #[test]
+    // fn insert_block_beyond_vector_length()
+
+    // #[test]
+    // fn find_block_existing_id()
+
+    // #[test]
+    // fn find_block_nonexistent_id()
 }
