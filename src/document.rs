@@ -60,6 +60,13 @@ impl Document {
         None
     }
     
+    pub fn delete_block(&mut self, id: BlockId) -> Result<Block, &'static str> {
+        match self.find_block_index(id) {
+            None => Err("Block not found"),
+            Some(idx) => Ok(self.blocks.remove(idx)),
+        }
+    }
+
     pub fn insert_block(
         &mut self,
         index: usize,
