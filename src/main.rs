@@ -1,3 +1,6 @@
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+struct BlockId(u64);
+
 #[derive(Debug)]
 enum BlockKind {
     SceneHeading,
@@ -7,8 +10,63 @@ enum BlockKind {
 }
 
 struct Block {
+    id: BlockId,
     kind: BlockKind,
     text: String,
+}
+
+impl Block {
+    fn new(
+        id: BlockId,
+        kind: BlockKind,
+        text: String,
+    ) -> Self {
+        Self {
+            id,
+            kind,
+            text,
+        }
+    }
+}
+
+struct Document {
+    blocks: Vec<Block>,
+    last_block_id: BlockId,
+}
+
+impl Document {
+    fn new() -> Self {
+        Self {
+            blocks: vec![],
+            last_block_id: BlockId(0),
+        }
+    }
+
+    fn find_block(
+        &self,
+        id: BlockId,
+    ) -> Option<&Block> {
+        self.blocks.iter().find(|block| block.id == id)
+    }
+
+    fn insert_block(
+        &mut self,
+        index: usize,
+        kind: BlockKind,
+        text: String,
+    ) -> Result<BlockId, &'static str> {
+        if index > self.blocks.len() {
+            Err("Invalid index")
+        }
+        else {
+            let id = assign_block_id(&mut self.last_block_id);
+            self.blocks.insert(
+                index, 
+                Block::new(id, kind, text)
+            );
+            Ok(id)
+        }
+    }
 }
 
 fn block_label(block: &Block) -> &str {
@@ -20,36 +78,20 @@ fn block_label(block: &Block) -> &str {
     }
 }
 
-fn main() {
-    let blocks = vec![
-        Block {
-            kind: BlockKind::SceneHeading,
-            text: String::from("EXT. PORCH - NIGHT"),
-        },
-        Block {
-            kind: BlockKind::Action,
-            text: String::from("A phone lights up on the step."),
-        },
-        Block {
-            kind: BlockKind::Character,
-            text: String::from("RAF"),
-        },
-        Block {
-            kind: BlockKind::Dialogue,
-            text: String::from("I'm already inside."),
-        },
-        Block {
-            kind: BlockKind::Action,
-            text: String::from("The porch light goes out."),
-        },
-    ];
+fn assign_block_id(id: &mut BlockId) -> BlockId {
+    id.0 += 1;
+    *id
+}
 
-    for block in &blocks {
-        println!("{}: {}", block_label(block), block.text);
-    }
-    for block in &blocks {
-        println!("{}: {}", block_label(block), block.text);
-    }
+fn main() {
+    let mut doc = Document::new();
+
+    doc.insert_block(0, BlockKind::SceneHeading, String::from("EXT. PORCH - NIGHT"));
+    doc.insert_block(1, BlockKind::Action, String::from("A phone lights up on the step."));
+    doc.insert_block(2, BlockKind::Character, String::from("RAF"));
+    doc.insert_block(3, BlockKind::Dialogue, String::from("I'm already inside."));
+    doc.insert_block(4, BlockKind::Action, String::from("The porch light goes out."));
+    println!("{:?}, {}: {}", &doc.blocks[0].id, block_label(&doc.blocks[0]), &doc.blocks[0].text);
 }
 
 // testing suite
@@ -59,11 +101,31 @@ mod tests {
 
     #[test]
     fn print_block_returns_correct_label() {
+        let mut id = BlockId(0);
         let block = Block {
+            id: assign_block_id(&mut id),
             kind: BlockKind::Action,
             text: String::from("Test action here."),
         };
 
         assert_eq!(block_label(&block), "ACTION");
+    }
+
+    #[test]
+    fn distinct_ids() {
+        let mut id = BlockId(0);
+        let block1 = Block {
+            id: assign_block_id(&mut id),
+            kind: BlockKind::Action,
+            text: String::from("Action 1"),
+        };
+
+        let block2 = Block {
+            id: assign_block_id(&mut id),
+            kind: BlockKind::Action,
+            text: String::from("Action 2"),
+        };
+        
+        assert_ne!(block1.id, block2.id);
     }
 }
