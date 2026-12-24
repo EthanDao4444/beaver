@@ -44,7 +44,7 @@ impl Document {
     }
 
     pub fn blocks(&self) -> &[Block] {
-        &self.blocks[0..self.blocks.len()]
+        &self.blocks
     }
 
     pub fn find_block(&self, id: BlockId) -> Option<&Block> {
@@ -83,6 +83,9 @@ impl Document {
     }
 
     pub fn move_block(&mut self, id: BlockId, new_index: usize) -> Result<(), &'static str> {
+        if new_index >= self.blocks.len() {
+            return Err("Invalid index");
+        }
         match self.find_block_index(id) {
             None => Err("Block not found"),
             Some(idx) => {
