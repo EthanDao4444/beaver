@@ -160,8 +160,10 @@ mod tests {
     #[test]
     fn insert_block_between_existing_blocks_success() {
         let mut doc = Document::new();
-        let _ = doc.insert_block(0, BlockKind::SceneHeading, String::from("Heading"));
-        let _ = doc.insert_block(1, BlockKind::Action, String::from("Action"));
+        doc.insert_block(0, BlockKind::SceneHeading, String::from("Heading"))
+            .expect("First insert should succeed");
+        doc.insert_block(1, BlockKind::Action, String::from("Action"))
+            .expect("Second insert should succeed");
 
         // insert between existing blocks
         let res = doc.insert_block(1, BlockKind::Character, String::from("Character between Heading and Action"));
@@ -196,7 +198,8 @@ mod tests {
     #[test]
     fn insert_block_beyond_vector_length() {
         let mut doc = Document::new();
-        let _ = doc.insert_block(0, BlockKind::SceneHeading, String::from("Heading"));
+        doc.insert_block(0, BlockKind::SceneHeading, String::from("Heading"))
+            .expect("First insert should succeed");
         // out of bounds
         let res = doc.insert_block(2, BlockKind::Action, String::from("Invalid Action Index"));
 
@@ -206,8 +209,10 @@ mod tests {
     #[test]
     fn find_block_existing_id() {
         let mut doc = Document::new();
-        let _ = doc.insert_block(0, BlockKind::SceneHeading, String::from("Heading"));
-        let _ = doc.insert_block(1, BlockKind::Action, String::from("Action"));
+        doc.insert_block(0, BlockKind::SceneHeading, String::from("Heading"))
+            .expect("Insert should succeed");
+        doc.insert_block(1, BlockKind::Action, String::from("Action"))
+            .expect("Insert should succeed");
 
         let block = doc.find_block(BlockId(1))
             .expect("Inserted block should exist");
@@ -218,8 +223,10 @@ mod tests {
     #[test]
     fn find_block_nonexistent_id() {
         let mut doc = Document::new();
-        let _ = doc.insert_block(0, BlockKind::SceneHeading, String::from("Heading"));
-        let _ = doc.insert_block(1, BlockKind::Action, String::from("Action"));
+        doc.insert_block(0, BlockKind::SceneHeading, String::from("Heading"))
+            .expect("Insert should succeed");
+        doc.insert_block(1, BlockKind::Action, String::from("Action"))
+            .expect("Insert should succeed");
 
         // test missing ID
         let block = doc.find_block(BlockId(999));
