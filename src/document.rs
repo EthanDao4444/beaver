@@ -1,4 +1,3 @@
-
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub struct BlockId(u64);
 
@@ -52,6 +51,15 @@ impl Document {
         self.blocks.iter().find(|block| block.id == id)
     }
 
+    pub fn find_block_index(&self, id: BlockId) -> Option<usize> {
+        for (idx, block) in self.blocks.iter().enumerate() {
+            if block.id() == id {
+                return Some(idx);
+            }
+        }
+        None
+    }
+    
     pub fn insert_block(
         &mut self,
         index: usize,
