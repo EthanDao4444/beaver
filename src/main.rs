@@ -193,8 +193,15 @@ mod tests {
         assert_eq!(doc.blocks, expected);
     }
 
-    // #[test]
-    // fn insert_block_beyond_vector_length()
+    #[test]
+    fn insert_block_beyond_vector_length() {
+        let mut doc = Document::new();
+        let _ = doc.insert_block(0, BlockKind::SceneHeading, String::from("Heading"));
+        // out of bounds
+        let res = doc.insert_block(2, BlockKind::Action, String::from("Invalid Action Index"));
+
+        assert_eq!(res, Err("Invalid index"));
+    }
 
     // #[test]
     // fn find_block_existing_id()
