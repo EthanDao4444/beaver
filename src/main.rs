@@ -1,6 +1,6 @@
 mod document;
 
-use document::{Document, BlockKind, block_label};
+use document::{BlockKind, Document, block_label};
 
 fn main() -> Result<(), &'static str> {
     let mut doc = Document::new();

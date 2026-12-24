@@ -44,7 +44,7 @@ impl Document {
     }
 
     pub fn blocks(&self) -> &[Block] {
-        &self.blocks[0 .. self.blocks.len()]
+        &self.blocks[0..self.blocks.len()]
     }
 
     pub fn find_block(&self, id: BlockId) -> Option<&Block> {
@@ -58,13 +58,6 @@ impl Document {
             }
         }
         None
-    }
-    
-    pub fn delete_block(&mut self, id: BlockId) -> Result<Block, &'static str> {
-        match self.find_block_index(id) {
-            None => Err("Block not found"),
-            Some(idx) => Ok(self.blocks.remove(idx)),
-        }
     }
 
     pub fn insert_block(
@@ -81,6 +74,25 @@ impl Document {
             Ok(id)
         }
     }
+
+    pub fn delete_block(&mut self, id: BlockId) -> Result<Block, &'static str> {
+        match self.find_block_index(id) {
+            None => Err("Block not found"),
+            Some(idx) => Ok(self.blocks.remove(idx)),
+        }
+    }
+
+    pub fn move_block(&mut self, id: BlockId, new_index: usize) -> Result<(), &'static str> {
+        match self.find_block_index(id) {
+            None => Err("Block not found"),
+            Some(idx) => {
+                let removed_block = self.blocks.remove(idx);
+                self.blocks.insert(new_index, removed_block);
+                Ok(())
+            }
+        }
+    }
+
 }
 
 pub fn block_label(block: &Block) -> &str {
