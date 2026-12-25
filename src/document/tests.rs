@@ -9,7 +9,7 @@ fn sample_document() -> Document {
         .unwrap();
     doc.insert_block(1, BlockKind::Action, "Action 1".into())
         .unwrap();
-    doc.insert_block(2, BlockKind::Action, "Character 1".into())
+    doc.insert_block(2, BlockKind::Character, "Character 1".into())
         .unwrap();
     doc.insert_block(3, BlockKind::Dialogue, "Dialogue 1".into())
         .unwrap();
@@ -248,4 +248,80 @@ fn move_block_nonexistent() {
     let mut doc = sample_document();
     let nonexistent_id = BlockId(999);
     assert_eq!(doc.move_block(nonexistent_id, 0), Err(DocumentError::BlockNotFound(nonexistent_id)));
+}
+
+//// OUTLINE TESTS
+#[test]
+fn outline_empty_doc() {
+    let doc = Document::new();
+    assert_eq!(doc.outline().len(), 0);
+}
+
+#[test]
+fn outline_excludes_nonheader_blocks() {
+    let doc = sample_document();
+    let outline = doc.outline();
+
+    assert_eq!(outline.len(), 1);    
+    assert_eq!(outline[0].kind, BlockKind::SceneHeading);
+    assert_eq!(outline[0].text, "Heading 1");
+}
+
+#[test]
+fn outline_maintains_heading_order() {
+    let mut doc = sample_document();
+    doc.insert_block(1, BlockKind::SceneHeading, "Heading 2".into()).unwrap();
+
+    let outline = doc.outline();
+
+    assert_eq!(outline.len(), 2);
+
+    assert_eq!(outline[0].kind, BlockKind::SceneHeading);
+    assert_eq!(outline[1].kind, BlockKind::SceneHeading);
+
+    assert_eq!(outline[0].text, "Heading 1");
+    assert_eq!(outline[1].text, "Heading 2");
+}
+
+#[test]
+fn outline_same_headings_unique_ids() {
+    let mut doc = sample_document();
+    doc.insert_block(1, BlockKind::SceneHeading, "Heading 1".into()).unwrap();
+
+    let outline = doc.outline();
+    assert_ne!(outline[0].id(), outline[1].id())
+}
+
+#[test]
+fn outline_move_heading_changes_outline_order() {
+    let mut doc = sample_document();
+    let id = doc.insert_block(2, BlockKind::SceneHeading, "Heading 2".into()).unwrap();
+    
+    let outline = doc.outline();
+
+    assert_eq!(outline[0].text, "Heading 1");
+    assert_eq!(outline[1].text, "Heading 2");
+
+    // move the second heading first in the outline
+    assert_eq!(doc.move_block(id, 0), Ok(()));
+    let outline = doc.outline();
+    assert_eq!(outline[0].text, "Heading 2");
+    assert_eq!(outline[1].text, "Heading 1");
+}
+
+#[test]
+fn outline_delete_heading() {
+    let mut doc = sample_document();
+    doc.delete_block(doc.blocks()[0].id());
+
+    assert_eq!(doc.outline().len(), 0);
+}
+
+#[test]
+fn outline_check_equality() {
+    let doc = sample_document();
+    let original = doc.clone();
+    let _ = doc.outline();
+
+    assert_eq!(doc, original);
 }

@@ -1,7 +1,7 @@
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub struct BlockId(u64);
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone)]
 pub enum BlockKind {
     SceneHeading,
     Action,
@@ -9,7 +9,7 @@ pub enum BlockKind {
     Dialogue,
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone)]
 pub struct Block {
     id: BlockId,
     kind: BlockKind,
@@ -37,6 +37,7 @@ impl Block {
     }
 }
 
+#[derive(Debug, PartialEq, Eq, Clone)]
 pub struct Document {
     blocks: Vec<Block>,
     last_block_id: BlockId,
@@ -101,6 +102,13 @@ impl Document {
                 Ok(())
             }
         }
+    }
+
+    pub fn outline(&self) -> Vec<&Block> {
+        return self.blocks
+            .iter()
+            .filter(|block| block.kind == BlockKind::SceneHeading)
+            .collect();
     }
 
 }
